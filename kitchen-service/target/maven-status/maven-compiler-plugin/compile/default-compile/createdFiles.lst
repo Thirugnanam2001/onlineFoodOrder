@@ -1,0 +1,13 @@
+com\foodorder\kitchen\controller\KitchenController.class
+com\foodorder\kitchen\KitchenApplication.class
+com\foodorder\kitchen\dto\PrepareResponseDTO.class
+com\foodorder\kitchen\model\TicketItem.class
+com\foodorder\kitchen\util\StructuredLogger.class
+com\foodorder\kitchen\repository\KitchenTicketRepository.class
+com\foodorder\kitchen\model\TicketStatus.class
+com\foodorder\kitchen\service\KitchenService.class
+com\foodorder\kitchen\dto\PrepareRequestDTO.class
+com\foodorder\kitchen\model\TicketItem$TicketItemBuilder.class
+com\foodorder\kitchen\model\KitchenTicket$KitchenTicketBuilder.class
+com\foodorder\kitchen\dto\PrepareResponseDTO$PrepareResponseDTOBuilder.class
+com\foodorder\kitchen\model\KitchenTicket.class

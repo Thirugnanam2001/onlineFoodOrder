@@ -1,0 +1,15 @@
+com\foodorder\order\dto\OrderCreatedEvent$OrderCreatedEventBuilder.class
+com\foodorder\order\dto\OrderRequestDTO.class
+com\foodorder\order\dto\OrderResponseDTO.class
+com\foodorder\order\model\Order$OrderBuilder.class
+com\foodorder\order\model\OrderStatus.class
+com\foodorder\order\model\Order.class
+com\foodorder\order\controller\OrderController.class
+com\foodorder\order\service\OrderService.class
+com\foodorder\order\util\StructuredLogger.class
+com\foodorder\order\dto\OrderCreatedEvent.class
+com\foodorder\order\repository\OrderRepository.class
+com\foodorder\order\messaging\OrderEventProducer.class
+com\foodorder\order\OrderApplication.class
+com\foodorder\order\config\JmsConfig.class
+com\foodorder\order\dto\OrderResponseDTO$OrderResponseDTOBuilder.class

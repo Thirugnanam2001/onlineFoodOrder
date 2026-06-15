@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.0.0">
+  <bpmn:process id="order-processing" name="Food Order Processing" isExecutable="true" camunda:historyTimeToLive="180">
+    
+    <!-- Start Event -->
+    <bpmn:startEvent id="StartEvent_1" name="Order Placed">
+      <bpmn:outgoing>Flow_OrderPlaced</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <!-- Step 1: Process Payment (Service Task) -->
+    <bpmn:sequenceFlow id="Flow_OrderPlaced" sourceRef="StartEvent_1" targetRef="Activity_Payment" />
+    <bpmn:serviceTask id="Activity_Payment" name="Process Payment" camunda:delegateExpression="${paymentDelegate}">
+      <bpmn:incoming>Flow_OrderPlaced</bpmn:incoming>
+      <bpmn:outgoing>Flow_PaymentCompleted</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <!-- Step 2: Exclusive Gateway (Payment Gateway Check) -->
+    <bpmn:sequenceFlow id="Flow_PaymentCompleted" sourceRef="Activity_Payment" targetRef="Gateway_PaymentCheck" />
+    <bpmn:exclusiveGateway id="Gateway_PaymentCheck" name="Payment Successful?" default="Flow_PaymentFailed">
+      <bpmn:incoming>Flow_PaymentCompleted</bpmn:incoming>
+      <bpmn:outgoing>Flow_PaymentSuccess</bpmn:outgoing>
+      <bpmn:outgoing>Flow_PaymentFailed</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- Branch A: Payment Success -->
+    <bpmn:sequenceFlow id="Flow_PaymentSuccess" name="Yes" sourceRef="Gateway_PaymentCheck" targetRef="Activity_Kitchen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSuccess == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    
+    <!-- Step 3: Kitchen Preparation (Service Task) -->
+    <bpmn:serviceTask id="Activity_Kitchen" name="Prepare Food" camunda:delegateExpression="${kitchenDelegate}">
+      <bpmn:incoming>Flow_PaymentSuccess</bpmn:incoming>
+      <bpmn:outgoing>Flow_FoodPrepared</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <!-- Step 4: Delivery Dispatch (Service Task) -->
+    <bpmn:sequenceFlow id="Flow_FoodPrepared" sourceRef="Activity_Kitchen" targetRef="Activity_Delivery" />
+    <bpmn:serviceTask id="Activity_Delivery" name="Deliver Food" camunda:delegateExpression="${deliveryDelegate}">
+      <bpmn:incoming>Flow_FoodPrepared</bpmn:incoming>
+      <bpmn:outgoing>Flow_Delivered</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <!-- Complete (End Event) -->
+    <bpmn:sequenceFlow id="Flow_Delivered" sourceRef="Activity_Delivery" targetRef="EndEvent_Complete" />
+    <bpmn:endEvent id="EndEvent_Complete" name="Order Completed">
+      <bpmn:incoming>Flow_Delivered</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- Branch B: Payment Failed -->
+    <bpmn:sequenceFlow id="Flow_PaymentFailed" name="No" sourceRef="Gateway_PaymentCheck" targetRef="Activity_Cancel" />
+    
+    <!-- Step 5: Cancel Order (Service Task) -->
+    <bpmn:serviceTask id="Activity_Cancel" name="Cancel Order" camunda:delegateExpression="${updateOrderStatusDelegate}">
+      <bpmn:incoming>Flow_PaymentFailed</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cancelled</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <!-- End (End Event) -->
+    <bpmn:sequenceFlow id="Flow_Cancelled" sourceRef="Activity_Cancel" targetRef="EndEvent_Failed" />
+    <bpmn:endEvent id="EndEvent_Failed" name="Order Failed">
+      <bpmn:incoming>Flow_Cancelled</bpmn:incoming>
+    </bpmn:endEvent>
+    
+  </bpmn:process>
+  
+  <!-- Graphical Layout Mapping (BPMN DI) -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="order-processing">
+      
+      <!-- Start Event -->
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="139" y="145" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Process Payment -->
+      <bpmndi:BPMNShape id="Activity_Payment_di" bpmnElement="Activity_Payment">
+        <dc:Bounds x="240" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Exclusive Gateway -->
+      <bpmndi:BPMNShape id="Gateway_PaymentCheck_di" bpmnElement="Gateway_PaymentCheck" isMarkerVisible="true">
+        <dc:Bounds x="395" y="95" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="389" y="65" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Prepare Food -->
+      <bpmndi:BPMNShape id="Activity_Kitchen_di" bpmnElement="Activity_Kitchen">
+        <dc:Bounds x="500" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Deliver Food -->
+      <bpmndi:BPMNShape id="Activity_Delivery_di" bpmnElement="Activity_Delivery">
+        <dc:Bounds x="660" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event Complete -->
+      <bpmndi:BPMNShape id="EndEvent_Complete_di" bpmnElement="EndEvent_Complete">
+        <dc:Bounds x="822" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="800" y="145" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Cancel Order -->
+      <bpmndi:BPMNShape id="Activity_Cancel_di" bpmnElement="Activity_Cancel">
+        <dc:Bounds x="500" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event Failed -->
+      <bpmndi:BPMNShape id="EndEvent_Failed_di" bpmnElement="EndEvent_Failed">
+        <dc:Bounds x="662" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="650" y="275" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Flow_OrderPlaced_di" bpmnElement="Flow_OrderPlaced">
+        <di:waypoint x="188" y="120" />
+        <di:waypoint x="240" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PaymentCompleted_di" bpmnElement="Flow_PaymentCompleted">
+        <di:waypoint x="340" y="120" />
+        <di:waypoint x="395" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PaymentSuccess_di" bpmnElement="Flow_PaymentSuccess">
+        <di:waypoint x="445" y="120" />
+        <di:waypoint x="500" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="464" y="102" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FoodPrepared_di" bpmnElement="Flow_FoodPrepared">
+        <di:waypoint x="600" y="120" />
+        <di:waypoint x="660" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Delivered_di" bpmnElement="Flow_Delivered">
+        <di:waypoint x="760" y="120" />
+        <di:waypoint x="822" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PaymentFailed_di" bpmnElement="Flow_PaymentFailed">
+        <di:waypoint x="420" y="145" />
+        <di:waypoint x="420" y="250" />
+        <di:waypoint x="500" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="428" y="195" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cancelled_di" bpmnElement="Flow_Cancelled">
+        <di:waypoint x="600" y="250" />
+        <di:waypoint x="662" y="250" />
+      </bpmndi:BPMNEdge>
+      
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

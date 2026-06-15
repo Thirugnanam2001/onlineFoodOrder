@@ -1,0 +1,10 @@
+{
+  "name": "online-food-order-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm run dev --prefix frontend",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:backend": "mvn clean package -DskipTests"
+  }
+}

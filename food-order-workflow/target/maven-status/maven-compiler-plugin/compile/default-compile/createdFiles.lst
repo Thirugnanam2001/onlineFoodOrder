@@ -1,0 +1,10 @@
+com\foodorder\workflow\delegate\UpdateOrderStatusDelegate.class
+com\foodorder\workflow\delegate\PaymentDelegate.class
+com\foodorder\workflow\dto\OrderCreatedEvent$OrderCreatedEventBuilder.class
+com\foodorder\workflow\messaging\OrderCreatedListener.class
+com\foodorder\workflow\delegate\DeliveryDelegate.class
+com\foodorder\workflow\dto\OrderCreatedEvent.class
+com\foodorder\workflow\config\EmbeddedActiveMQConfig.class
+com\foodorder\workflow\config\JmsConfig.class
+com\foodorder\workflow\delegate\KitchenDelegate.class
+com\foodorder\workflow\WorkflowApplication.class

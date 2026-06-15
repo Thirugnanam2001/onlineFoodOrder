@@ -1,0 +1,161 @@
+version: '3.8'
+
+services:
+  # 1. MySQL Database Server
+  mysql:
+    image: mysql:8.0
+    container_name: foodorder-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: Thiru$2001
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - foodorder-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. ActiveMQ Message Broker
+  activemq:
+    image: apache/activemq-classic:5.18.3
+    container_name: foodorder-activemq
+    ports:
+      - "61616:61616" # JMS openwire
+      - "8161:8161" # Web Admin Console
+    environment:
+      - ACTIVEMQ_MIN_MEMORY=512
+      - ACTIVEMQ_MAX_MEMORY=1024
+    networks:
+      - foodorder-network
+
+  # 3. Order Service
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    container_name: order-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/order_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Thiru$2001
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+    networks:
+      - foodorder-network
+
+  # 4. Payment Service
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    container_name: payment-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/payment_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Thiru$2001
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+    networks:
+      - foodorder-network
+
+  # 5. Kitchen Service
+  kitchen-service:
+    build:
+      context: .
+      dockerfile: kitchen-service/Dockerfile
+    container_name: kitchen-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/kitchen_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Thiru$2001
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+    networks:
+      - foodorder-network
+
+  # 6. Delivery Service
+  delivery-service:
+    build:
+      context: .
+      dockerfile: delivery-service/Dockerfile
+    container_name: delivery-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/delivery_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Thiru$2001
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+    networks:
+      - foodorder-network
+
+  # 7. Camunda Service (Workflow Engine Orchestrator)
+  camunda-service:
+    build:
+      context: .
+      dockerfile: food-order-workflow/Dockerfile
+    container_name: camunda-service
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/camunda_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Thiru$2001
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+      - PAYMENT_SERVICE_URL=http://payment-service:8082/payments/process
+      - KITCHEN_SERVICE_URL=http://kitchen-service:8083/kitchen/prepare
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+    networks:
+      - foodorder-network
+
+  # 8. React Frontend
+  react-frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: react-frontend
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_URL=http://localhost:8081
+    networks:
+      - foodorder-network
+
+volumes:
+  mysql-data:
+
+networks:
+  foodorder-network:
+    driver: bridge

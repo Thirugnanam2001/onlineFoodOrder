@@ -1,0 +1,2 @@
+[2026-06-14T09:56:12.391451500Z][Docker Desktop.exe] launching  C:\Program Files\Docker\Docker\resources\com.docker.backend.exe
+[2026-06-14T09:56:12.459266500Z][Docker Desktop.exe] backend process started
